@@ -14,7 +14,7 @@ Tableau de bord web indépendant pour préparer la gestion des accès au MiFi Ce
 ## Lancer la passerelle sur Windows 11
 
 1. Le PC doit être connecté au Wi-Fi **Zeno** du MiFi Celtis.
-2. Installer Python 3 si nécessaire.
+2. Installer Python 3.10 ou plus récent si nécessaire.
 3. Télécharger le dépôt GitHub sur le PC, puis ouvrir le dossier bridge.
 4. Double-cliquer sur LANCER.bat (ou lancer py -3 bridge.py dans un terminal).
 5. Garder la fenêtre ouverte pendant l'utilisation.
