@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b20">
+  <title>Zeno WiFi Control</title>
+  <style>
+    :root{--bg:#080b1c;--panel:#11152d;--panel2:#171b39;--line:#292d55;--text:#f4f3ff;--muted:#a6a9ca;--purple:#8b5cf6;--pink:#f472b6;--blue:#55a8ff;--gold:#f4cb75;--green:#4ade80;--red:#fb7185}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 10% 0%,#25154c 0,transparent 38%),radial-gradient(ellipse at 95% 15%,#102e55 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    button,input,select{font:inherit} button{cursor:pointer} .app{max-width:1440px;margin:auto;padding:22px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+    .brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#a855f7,#477bff 60%,#ec4899);display:grid;place-items:center;font-weight:950;font-size:25px;box-shadow:0 8px 28px #8554ff55}.brand h1{font-size:19px;margin:0;letter-spacing:.3px}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}
+    .header-right{display:flex;align-items:center;gap:12px}.network-pill{display:flex;align-items:center;gap:8px;border:1px solid #694d83;background:#1b1633;padding:9px 13px;border-radius:999px;color:#ffd6e9;font-size:12px;font-weight:700}.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+    .avatar{width:42px;height:42px;border-radius:50%;border:2px solid #b58aff;background:linear-gradient(135deg,#39236c,#164c7b);display:grid;place-items:center;overflow:hidden;color:white;font-weight:800}.avatar img{width:100%;height:100%;object-fit:cover}
+    .layout{display:grid;grid-template-columns:230px 1fr;gap:20px}.sidebar,.panel,.stat{background:linear-gradient(145deg,#151936ee,#10142bea);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px #0003}
+    .sidebar{padding:15px;height:max-content;position:sticky;top:15px}.nav-title{font-size:10px;letter-spacing:1.8px;color:#777da9;font-weight:800;padding:8px 12px 10px}.nav{display:flex;flex-direction:column;gap:6px}.nav button{border:0;background:transparent;color:#b9bddc;text-align:left;padding:12px;border-radius:12px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:linear-gradient(90deg,#6333a944,#2f68a533);color:white}.nav .ico{width:20px;text-align:center;font-size:17px}.sidebar-note{border-top:1px solid var(--line);margin-top:18px;padding:15px 9px 4px;color:var(--muted);font-size:11px}
+    main{min-width:0}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:3px 0 20px}.eyebrow{font-size:11px;letter-spacing:1.7px;color:#c084fc;font-weight:800;text-transform:uppercase}.page-head h2{font-size:27px;margin:4px 0 0}.sub{color:var(--muted);font-size:13px;margin-top:4px}.btn{border:1px solid #6550a0;background:linear-gradient(110deg,#743bd4,#4268d8);color:white;padding:10px 15px;border-radius:11px;font-weight:750;box-shadow:0 6px 18px #7145cc33}.btn:hover{filter:brightness(1.12)}.btn.secondary{background:#202544;border-color:#3b426d;box-shadow:none}.btn.danger{background:#3b1b32;border-color:#80334f;color:#ffb9c8}.btn.small{padding:7px 10px;font-size:12px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.stat{padding:17px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;width:85px;height:85px;border-radius:50%;right:-30px;top:-35px;background:#9b5cff18}.stat-label{color:var(--muted);font-size:12px}.stat-value{font-size:29px;font-weight:850;margin-top:6px}.stat-foot{font-size:11px;color:#8d92b9;margin-top:3px}
+    .panel{padding:19px;margin-bottom:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h3{margin:0;font-size:16px}.panel-desc{color:var(--muted);font-size:12px;margin-top:3px}
+    .grid-two{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}.status-card{display:flex;align-items:center;gap:13px;background:#201a2e;border:1px solid #664b68;border-radius:14px;padding:15px}.status-icon{width:42px;height:42px;border-radius:13px;background:#503c25;display:grid;place-items:center;font-size:20px}.status-card strong{display:block}.status-card span{font-size:12px;color:#d1bad2}.status-tag{margin-left:auto;color:#ffe0a4;font-size:11px;border:1px solid #8a6b39;padding:5px 8px;border-radius:999px;white-space:nowrap}
+    .quick-actions{display:flex;gap:8px;flex-wrap:wrap}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;color:#9298bf;font-size:11px;font-weight:700;padding:11px 9px;border-bottom:1px solid var(--line)}td{padding:13px 9px;border-bottom:1px solid #252949;font-size:12px}tbody tr:hover{background:#ffffff05}.code{font-family:ui-monospace,monospace;font-weight:800;color:#e4c4ff;letter-spacing:1px}.state{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:999px;font-size:10px;font-weight:800}.state.active{background:#123b30;color:#86efac}.state.wait{background:#3d3216;color:#fcd34d}.state.expired,.state.revoked{background:#401d2b;color:#fda4af}.state .dot{width:6px;height:6px;box-shadow:none}.muted{color:var(--muted)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}.field{background:#0d1127;border:1px solid #34395f;color:white;padding:10px 12px;border-radius:10px;outline:none;min-width:0}.field:focus{border-color:#a78bfa;box-shadow:0 0 0 3px #8b5cf622}.toolbar .field{flex:1;min-width:160px}.empty{text-align:center;color:var(--muted);padding:30px 12px}.empty b{display:block;color:#e7e5ff;margin-bottom:4px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form-field label{display:block;color:#b8bbd8;font-size:12px;margin:0 0 6px}.form-field .field{width:100%}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.notice{border:1px solid #3c4775;background:#121b39;color:#c6d5ff;padding:12px 14px;border-radius:12px;font-size:12px;margin-bottom:14px}.notice strong{color:#fff}.hidden{display:none!important}.device-empty{display:flex;align-items:center;gap:13px;padding:17px;border:1px dashed #41476e;border-radius:13px;color:var(--muted)}.device-empty .big{font-size:25px}.setting-row{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.setting-row:last-child{border:0}.setting-row small{display:block;color:var(--muted);font-size:11px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#24264a;border:1px solid #6961a5;padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px #0008;z-index:10}
+    dialog{border:1px solid #57518b;border-radius:18px;background:#141832;color:white;width:min(520px,calc(100% - 28px));padding:20px;box-shadow:0 25px 80px #000b}dialog::backdrop{background:#050714bb;backdrop-filter:blur(5px)}dialog h3{margin:0 0 15px}.close{float:right;background:transparent;border:0;color:#c4c5dc;font-size:23px}
+    footer{text-align:center;color:#73799e;font-size:11px;padding:22px 0 8px}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;padding:9px}.nav{flex-direction:row;overflow:auto}.nav-title,.sidebar-note{display:none}.nav button{white-space:nowrap;padding:10px}.grid-two{grid-template-columns:1fr}}
+    @media(max-width:620px){.app{padding:13px}.brand h1{font-size:16px}.brand p{font-size:10px}.network-pill{font-size:10px;padding:8px}.header-right{gap:7px}.avatar{width:36px;height:36px}.page-head{align-items:flex-start;flex-direction:column}.page-head h2{font-size:23px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:13px}.stat-value{font-size:25px}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.status-tag{display:none}.quick-actions .btn{flex:1}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">Z</div><div><h1>ZENO WIFI CONTROL</h1><p>Gestion intelligente des accès Wi-Fi</p></div></div>
+    <div class="header-right"><div class="network-pill"><i class="dot"></i> MiFi non connecté</div><label class="avatar" id="avatarPreview" title="Changer l'avatar"><span>Z</span></label><input id="avatarInput" type="file" accept="image/*" hidden></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="nav-title">ESPACE ADMINISTRATEUR</div>
+      <nav class="nav">
+        <button class="active" data-page="dashboard"><span class="ico">◈</span>Vue d'ensemble</button>
+        <button data-page="codes"><span class="ico">▤</span>Codes d'accès</button>
+        <button data-page="devices"><span class="ico">⌁</span>Appareils</button>
+        <button data-page="settings"><span class="ico">⚙</span>Paramètres</button>
+      </nav>
+      <div class="sidebar-note">ZENO WIFI CONTROL<br>Version initiale · Interface indépendante</div>
+    </aside>
+    <main>
+      <section id="page-dashboard">
+        <div class="page-head"><div><div class="eyebrow">CENTRE DE CONTRÔLE</div><h2>Vue d'ensemble</h2><div class="sub">Gère tes codes et suis leur durée de validité.</div></div><button class="btn" id="newCodeTop">＋ Créer un code</button></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Total des codes</div><div class="stat-value" id="totalCount">0</div><div class="stat-foot">Codes enregistrés sur cet appareil</div></div>
+          <div class="stat"><div class="stat-label">Actifs</div><div class="stat-value" id="activeCount">0</div><div class="stat-foot">Durée non écoulée</div></div>
+          <div class="stat"><div class="stat-label">En attente</div><div class="stat-value" id="waitingCount">0</div><div class="stat-foot">Pas encore démarrés</div></div>
+          <div class="stat"><div class="stat-label">Terminés / révoqués</div><div class="stat-value" id="endedCount">0</div><div class="stat-foot">Accès désactivés dans cette interface</div></div>
+        </div>
+        <div class="grid-two">
+          <div class="panel"><div class="panel-head"><div><h3>État du réseau</h3><div class="panel-desc">Connexion au routeur Celtis LTE</div></div></div><div class="status-card"><div class="status-icon">📡</div><div><strong>MiFi non connecté</strong><span>La liaison réelle reste à configurer et à tester.</span></div><div class="status-tag">À INTÉGRER</div></div><div class="panel-desc" style="margin-top:12px">Adresse locale connue : <b>192.168.1.1</b> · Aucun appareil réel n'est affiché tant que la liaison n'est pas établie.</div></div>
+          <div class="panel"><div class="panel-head"><div><h3>Actions rapides</h3><div class="panel-desc">Raccourcis de gestion</div></div></div><div class="quick-actions"><button class="btn" id="newCodeQuick">＋ Nouveau code</button><button class="btn secondary" id="exportQuick">Exporter les données</button></div><div class="panel-desc" style="margin-top:15px">Les codes sont stockés localement dans ce navigateur.</div></div>
+        </div>
+        <div class="panel"><div class="panel-head"><div><div><h3>Derniers codes</h3><div class="panel-desc">Les cinq codes les plus récents</div></div><button class="btn secondary small" data-goto="codes">Tout afficher</button></div></div><div id="recentTable"></div></div>
+      </section>
+      <section id="page-codes" class="hidden">
+        <div class="page-head"><div><div class="eyebrow">GESTION DES ACCÈS</div><h2>Codes d'accès</h2><div class="sub">Crée, renouvelle, copie ou révoque les codes individuels.</div></div><button class="btn" id="newCodePage">＋ Créer un code</button></div>
+        <div class="notice"><strong>À savoir :</strong> ces codes sont pour l'instant gérés dans le navigateur. Ils ne donnent pas encore accès au Wi-Fi du MiFi.</div>
+        <div class="panel"><div class="toolbar"><input id="searchCodes" class="field" placeholder="Rechercher un nom ou un code…"><select id="filterStatus" class="field" style="max-width:180px"><option value="all">Tous les statuts</option><option value="active">Actifs</option><option value="waiting">En attente</option><option value="expired">Terminés</option><option value="revoked">Révoqués</option></select><button class="btn secondary" id="exportCodes">Exporter CSV</button></div><div id="codesTable"></div></div>
+      </section>
+      <section id="page-devices" class="hidden">
+        <div class="page-head"><div><div class="eyebrow">RÉSEAU LOCAL</div><h2>Appareils</h2><div class="sub">Clients détectés par le routeur, lorsque l'intégration sera disponible.</div></div></div>
+        <div class="notice"><strong>Connexion au MiFi non établie.</strong> Pour éviter toute confusion, cette liste ne contient aucun faux appareil.</div>
+        <div class="panel"><div class="panel-head"><div><h3>Clients du MiFi Celtis</h3><div class="panel-desc">Source prévue : liste des clients sans fil du routeur.</div></div></div><div class="device-empty"><span class="big">📶</span><div><b style="color:#eee">Aucune donnée réelle reçue</b><br><small>Les noms, adresses MAC, IP et statuts apparaîtront ici après validation de la connexion au routeur.</small></div></div></div>
+        <div class="panel"><h3>Fonctions prévues après intégration</h3><div class="setting-row"><div>Voir les appareils connectés<small>Nom, MAC, IP, statut et durée de connexion</small></div><span class="state wait">À intégrer</span></div><div class="setting-row"><div>Bloquer / réactiver un appareil<small>Commande réelle au routeur, avec protection admin</small></div><span class="state wait">À tester</span></div><div class="setting-row"><div>Associer un code à un appareil<small>Vérification de l'adresse MAC et de l'identité</small></div><span class="state wait">À tester</span></div></div>
+      </section>
+      <section id="page-settings" class="hidden">
+        <div class="page-head"><div><div class="eyebrow">CONFIGURATION</div><h2>Paramètres</h2><div class="sub">Prépare les réglages du tableau de bord.</div></div></div>
+        <div class="panel"><h3>Réseau Wi-Fi</h3><div class="setting-row"><div>Routeur<small>Celtis LTE MiFi Pocket Wi-Fi</small></div><b>Celtis LTE</b></div><div class="setting-row"><div>Adresse d'administration<small>Adresse locale du routeur</small></div><b>192.168.1.1</b></div><div class="setting-row"><div>Nom du réseau connu<small>SSID observé</small></div><b>Zeno</b></div><div class="setting-row"><div>Nombre maximal de clients configuré<small>Valeur observée dans le MiFi</small></div><b>6</b></div></div>
+        <div class="panel"><h3>Profil administrateur</h3><div class="setting-row"><div>Photo de profil<small>Choisis une image depuis la galerie de ton téléphone ou ton PC.</small></div><button class="btn secondary small" id="changeAvatar">Changer la photo</button></div><div class="setting-row"><div>Appareil administrateur<small>Doit rester autorisé en permanence. Aucun blocage automatique ne sera activé sans test de sécurité.</small></div><span class="state active">Protégé</span></div></div>
+        <div class="panel"><h3>Stockage et données</h3><div class="notice">Les données de cette version restent dans le stockage local du navigateur. Elles ne sont pas synchronisées entre ton téléphone et ton PC.</div><div class="quick-actions"><button class="btn secondary" id="exportSettings">Télécharger une sauvegarde JSON</button><button class="btn danger" id="clearData">Effacer tous les codes</button></div></div>
+      </section>
+      <footer>ZENO WIFI CONTROL · Un accès, un code, une durée — intégration MiFi à valider.</footer>
+    </main>
+  </div>
+</div>
+<dialog id="codeDialog">
+  <button class="close" id="closeDialog" aria-label="Fermer">×</button><h3 id="dialogTitle">Créer un code d'accès</h3>
+  <form id="codeForm">
+    <div class="form-grid">
+      <div class="form-field"><label for="studentName">Nom / étudiant</label><input id="studentName" class="field" placeholder="Ex. : Étudiant 01" required maxlength="60"></div>
+      <div class="form-field"><label for="accessCode">Code unique</label><div style="display:flex;gap:6px"><input id="accessCode" class="field" required maxlength="20" style="flex:1"><button type="button" class="btn secondary small" id="generateCode">Générer</button></div></div>
+      <div class="form-field"><label for="duration">Durée</label><select id="duration" class="field"><option value="1">1 heure</option><option value="3">3 heures</option><option value="6">6 heures</option><option value="12">12 heures</option><option value="24">24 heures</option><option value="72">3 jours</option><option value="168">7 jours</option><option value="custom">Personnalisée</option></select></div>
+      <div class="form-field hidden" id="customWrap"><label for="customHours">Durée personnalisée (heures)</label><input id="customHours" class="field" type="number" min="0.1" max="8760" step="0.1" value="2"></div>
+      <div class="form-field"><label for="startMode">Début de validité</label><select id="startMode" class="field"><option value="now">Dès maintenant</option><option value="later">À la première activation (à gérer plus tard)</option></select></div>
+      <div class="form-field"><label for="deviceLabel">Appareil / remarque (facultatif)</label><input id="deviceLabel" class="field" placeholder="Ex. : téléphone de l'étudiant"></div>
+    </div>
+    <div class="form-actions"><button type="button" class="btn secondary" id="cancelDialog">Annuler</button><button type="submit" class="btn">Enregistrer le code</button></div>
+  </form>
+</dialog>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+(() => {
+ const KEY='zeno_wifi_control_codes_v1', AVATAR='zeno_wifi_control_avatar_v1';
+ let codes=[], editId=null, toastTimer;
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const load=()=>{try{codes=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{codes=[]}};
+ const save=()=>localStorage.setItem(KEY,JSON.stringify(codes));
+ const gen=()=>{const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<8;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s.slice(0,4)+'-'+s.slice(4)};
+ const status=c=>{if(c.revoked)return'revoked';if(!c.startAt)return'waiting';return Date.now()>=c.endAt?'expired':'active'};
+ const statusLabel=s=>({active:'Actif',waiting:'En attente',expired:'Terminé',revoked:'Révoqué'})[s];
+ const date=n=>n?new Date(n).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'À la première activation';
+ const remaining=c=>{if(!c.startAt)return'En attente';let ms=c.endAt-Date.now();if(ms<=0)return'Expiré';let h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h?`${h} h ${m} min`:`${m} min`};
+ const toast=m=>{ $('toast').textContent=m;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),2300)};
+ const badge=s=>`<span class="state ${s}"><i class="dot" style="background:currentColor"></i>${statusLabel(s)}</span>`;
+ function table(items){if(!items.length)return'<div class="empty"><b>Aucun code pour le moment</b>Crée ton premier code d’accès pour commencer.</div>';return `<div class="table-wrap"><table><thead><tr><th>ÉTUDIANT</th><th>CODE</th><th>STATUT</th><th>VALIDITÉ</th><th>TEMPS RESTANT</th><th>ACTIONS</th></tr></thead><tbody>${items.map(c=>{let s=status(c);return `<tr><td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.device||'Aucun appareil associé')}</span></td><td class="code">${esc(c.code)}</td><td>${badge(s)}</td><td>${esc(date(c.startAt))}<br><span class="muted">Fin : ${esc(date(c.endAt))}</span></td><td>${esc(remaining(c))}</td><td><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn secondary small" data-act="copy" data-id="${c.id}">Copier</button>${s==='revoked'?`<button class="btn secondary small" data-act="renew" data-id="${c.id}">Renouveler</button>`:`<button class="btn secondary small" data-act="renew" data-id="${c.id}">Renouv.</button><button class="btn danger small" data-act="revoke" data-id="${c.id}">Révoquer</button>`}<button class="btn danger small" data-act="delete" data-id="${c.id}">×</button></div></td></tr>`}).join('')}</tbody></table></div>`}
+ function render(){codes.sort((a,b)=>b.createdAt-a.createdAt);let counts={active:0,waiting:0,ended:0};codes.forEach(c=>{let s=status(c);if(s==='active')counts.active++;else if(s==='waiting')counts.waiting++;else counts.ended++});$('totalCount').textContent=codes.length;$('activeCount').textContent=counts.active;$('waitingCount').textContent=counts.waiting;$('endedCount').textContent=counts.ended;$('recentTable').innerHTML=table(codes.slice(0,5));let q=($('searchCodes')?.value||'').toLowerCase(),f=$('filterStatus')?.value||'all';let filtered=codes.filter(c=>(c.name+' '+c.code+' '+(c.device||'')).toLowerCase().includes(q)&&(f==='all'||status(c)===f));$('codesTable').innerHTML=table(filtered)}
+ function showPage(p){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.toggle('hidden',x.id!=='page-'+p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));window.scrollTo({top:0,behavior:'smooth'});if(p==='codes')render()}
+ function openDialog(c){editId=c?.id||null;$('dialogTitle').textContent=c?'Renouveler le code':'Créer un code d’accès';$('studentName').value=c?.name||'';$('accessCode').value=c?.code||gen();$('duration').value='24';$('startMode').value='now';$('deviceLabel').value=c?.device||'';$('customWrap').classList.add('hidden');$('codeDialog').showModal()}
+ function closeDialog(){$('codeDialog').close();editId=null}
+ function saveCode(e){e.preventDefault();let name=$('studentName').value.trim(),code=$('accessCode').value.trim().toUpperCase(),dur=$('duration').value==='custom'?Number($('customHours').value):Number($('duration').value);if(!name||!code||!dur||dur<=0){toast('Vérifie les champs du formulaire.');return}if(codes.some(c=>c.code===code&&c.id!==editId)){toast('Ce code existe déjà. Génère-en un autre.');return}let now=Date.now(),start=$('startMode').value==='now'?now:null,end=start?start+dur*3600000:null;if(editId){let c=codes.find(x=>x.id===editId);if(c){c.name=name;c.code=code;c.device=$('deviceLabel').value.trim();c.durationHours=dur;c.startAt=start;c.endAt=end;c.revoked=false;c.renewedAt=now}}else codes.push({id:crypto.randomUUID?crypto.randomUUID():String(now)+Math.random(),name,code,device:$('deviceLabel').value.trim(),durationHours:dur,startAt:start,endAt:end,revoked:false,createdAt:now});save();render();closeDialog();toast(editId?'Code renouvelé.':'Code enregistré localement.')}
+ function exportData(){let blob=new Blob([JSON.stringify({app:'Zeno WiFi Control',version:1,exportedAt:new Date().toISOString(),codes},null,2)],{type:'application/json'});download(blob,'zeno-wifi-control-backup.json')}
+ function exportCsv(){let rows=[['Nom','Code','Statut','Appareil','Début','Fin','Durée heures'],...codes.map(c=>[c.name,c.code,statusLabel(status(c)),c.device||'',date(c.startAt),date(c.endAt),c.durationHours])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'zeno-wifi-codes.csv')}
+ function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+ document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
+ ['newCodeTop','newCodeQuick','newCodePage'].forEach(id=>$(id).addEventListener('click',()=>openDialog()));
+ $('closeDialog').onclick=closeDialog;$('cancelDialog').onclick=closeDialog;$('codeForm').onsubmit=saveCode;$('generateCode').onclick=()=>$('accessCode').value=gen();
+ $('duration').onchange=()=>$('customWrap').classList.toggle('hidden',$('duration').value!=='custom');$('searchCodes').oninput=render;$('filterStatus').onchange=render;
+ document.addEventListener('click',e=>{let b=e.target.closest('[data-act]');if(!b)return;let c=codes.find(x=>x.id===b.dataset.id);if(!c)return;let a=b.dataset.act;if(a==='copy'){navigator.clipboard?.writeText(c.code).then(()=>toast('Code copié.')).catch(()=>toast('Copie non disponible sur ce navigateur.'))}if(a==='revoke'){if(confirm('Révoquer ce code dans cette interface ?')){c.revoked=true;save();render();toast('Code révoqué localement.')}}if(a==='delete'){if(confirm('Supprimer définitivement ce code de ce navigateur ?')){codes=codes.filter(x=>x.id!==c.id);save();render();toast('Code supprimé.')}}if(a==='renew')openDialog(c)});
+ ['exportQuick','exportSettings'].forEach(id=>$(id).onclick=exportData);$('exportCodes').onclick=exportCsv;
+ $('clearData').onclick=()=>{if(confirm('Effacer tous les codes enregistrés dans ce navigateur ? Cette action ne peut pas être annulée.')){codes=[];save();render();toast('Données locales effacées.')}};
+ const avatar=$('avatarPreview');function loadAvatar(){let src=localStorage.getItem(AVATAR);avatar.innerHTML=src?`<img src="${src}" alt="Avatar administrateur">`:'<span>Z</span>'}function chooseAvatar(){$('avatarInput').click()}$('changeAvatar').onclick=chooseAvatar;avatar.onclick=chooseAvatar;$('avatarInput').onchange=e=>{let f=e.target.files?.[0];if(!f)return;if(f.size>1500000){toast('Image trop lourde (maximum 1,5 Mo).');return}let r=new FileReader();r.onload=()=>{localStorage.setItem(AVATAR,r.result);loadAvatar();toast('Photo de profil enregistrée sur cet appareil.')} ;r.readAsDataURL(f)};
+ load();loadAvatar();render();setInterval(render,30000);
+})();
+</script>
+</body>
+</html>
